@@ -1,11 +1,5 @@
 name: Build MyWebApp
-on:
-  workflow_dispatch:
-  push:
-    branches: [week-02]
-    paths:
-      - 'MyWebApp/src/main/webapp/**'
-      - 'MyWebApp/pom.xml'
+on: workflow_dispatch
 
 permissions:
   contents: read
@@ -24,12 +18,8 @@ jobs:
       - name: Build the WAR
         run: mvn -B -f MyWebApp/pom.xml clean package
 
-      - name: Check the Release B heading inside the WAR
-        if: github.event_name == 'push'
-        run: unzip -p MyWebApp/target/MyWebApp.war index.jsp | grep -F '<h1>Release B from a push</h1>'
-
       - name: Deploy to Tomcat
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/week-02'
+        if: github.ref == 'refs/heads/week-02'
         env:
           URL: ${{ secrets.TOMCAT_URL }}
           USERNAME: ${{ secrets.TOMCAT_USER }}

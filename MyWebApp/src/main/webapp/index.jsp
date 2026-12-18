@@ -15,7 +15,7 @@
 <body>
   <main>
     <strong>VIOLET STREAMS &nbsp; / &nbsp; LAB 7</strong>
-    <h1>Release B from a push</h1>
+    <h1>Release A from Actions</h1>
     <p>MyWebApp is running on Apache Tomcat.</p>
   </main>
 </body>

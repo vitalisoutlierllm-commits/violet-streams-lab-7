@@ -34,7 +34,6 @@ jobs:
         run: >
           mvn -B -f MyWebApp/pom.xml
           org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
-          -Dsonar.projectKey=mywebapp
           -Dsonar.qualitygate.wait=true
 
       - name: Deploy to Tomcat

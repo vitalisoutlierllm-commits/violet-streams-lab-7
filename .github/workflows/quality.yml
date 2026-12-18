@@ -1,11 +1,6 @@
-name: Analyze MyWebApp
+name: Build, Scan and Deploy MyWebApp
 on:
   workflow_dispatch:
-    inputs:
-      run_scan:
-        description: Run SonarQube scan
-        type: boolean
-        default: false
   push:
     branches: [week-02]
     paths:
@@ -16,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  scan:
+  build-scan-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,7 +28,6 @@ jobs:
         run: mvn -B -f MyWebApp/pom.xml clean verify
 
       - name: Scan with SonarQube
-        if: github.event_name == 'push' || inputs.run_scan
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -42,3 +36,14 @@ jobs:
           org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
           -Dsonar.projectKey=mywebapp
           -Dsonar.qualitygate.wait=true
+
+      - name: Deploy to Tomcat
+        if: github.ref == 'refs/heads/week-02'
+        env:
+          URL: ${{ secrets.TOMCAT_URL }}
+          USERNAME: ${{ secrets.TOMCAT_USER }}
+          PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
+        run: |
+          curl -fsS --proto '=http,https' --user "$USERNAME:$PASSWORD" \
+            --upload-file MyWebApp/target/MyWebApp.war \
+            "$URL/manager/text/deploy?path=/MyWebApp&update=true" | grep '^OK -'

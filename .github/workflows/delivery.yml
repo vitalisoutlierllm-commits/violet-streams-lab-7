@@ -25,6 +25,6 @@ jobs:
           USERNAME: ${{ secrets.TOMCAT_USER }}
           PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
         run: |
-          curl -fsS --proto '=https' --user "$USERNAME:$PASSWORD" \
+          curl -fsS --proto '=http,https' --user "$USERNAME:$PASSWORD" \
             --upload-file MyWebApp/target/MyWebApp.war \
             "$URL/manager/text/deploy?path=/MyWebApp&update=true" | grep '^OK -'

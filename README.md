@@ -3,35 +3,32 @@ Build a Java web app from source on a GitHub-hosted Ubuntu runner. Then deploy a
 
 [Open the workflow](https://github.com/vitalisoutlierllm-commits/violet-streams-lab-7/actions/workflows/delivery.yml) · [Read the YAML](.github/workflows/delivery.yml) · [View the page source](MyWebApp/src/main/webapp/index.jsp)
 
-## 1. Run the build first
+## 1. Check the training server
 
-1. Sign in with write access. Open **Actions → Build MyWebApp**.
-2. Click **Run workflow**, select **main**, then click the green **Run workflow** button.
-3. Open the new run, select **build-and-deploy**, and expand **Build the WAR**. Look for `BUILD SUCCESS`.
+Use the Tomcat server assigned to you. Confirm that its Manager text API accepts WAR uploads from the runner. The application page alone cannot confirm that. The deployment account needs the `manager-script` role.
 
-**Deploy to Tomcat** is skipped on `main`. No server or secrets are needed for this first run. Pushing a change does not start a run.
+Use HTTPS for an internet connection. Plain HTTP sends your login and WAR without encryption. Reserve it for an isolated lab network. A laptop tunnel or `127.0.0.1` points to the wrong computer when the workflow runs on GitHub.
 
-## 2. Prepare the training server
+## 2. Add the three secrets first
 
-Use a disposable server you control. Its Tomcat Manager text deployment URL must be reachable over HTTPS from the GitHub-hosted runner. The local address and laptop tunnel from Lab 3 only work on their own machines. Confirm that the deployment endpoint accepts authenticated WAR uploads and that the deployment account has the `manager-script` role.
-
-Open [Settings → Secrets and variables → Actions](https://github.com/vitalisoutlierllm-commits/violet-streams-lab-7/settings/secrets/actions). Click **New repository secret** for each row.
+Open [Settings → Secrets and variables → Actions](https://github.com/vitalisoutlierllm-commits/violet-streams-lab-7/settings/secrets/actions). Stay on **Secrets**. Click **New repository secret** for each row, enter its name and value, then click **Add secret**.
 
 | Name | Value |
 | --- | --- |
-| `TOMCAT_URL` | HTTPS base URL without a trailing slash or `/manager`. Example only — `https://tomcat.example.org` |
-| `TOMCAT_USER` | Deployment username for your training server |
-| `TOMCAT_PASSWORD` | Unique password for the deployment account |
+| `TOMCAT_URL` | Base address including the protocol and port. Stop at the port. Omit `/MyWebApp/`, `/manager` and any trailing slash. |
+| `TOMCAT_USER` | Your case-sensitive Tomcat Manager username. Use the exact capitalization configured on your server. |
+| `TOMCAT_PASSWORD` | Your deployment password. Enter it privately in GitHub. |
 
-Keep passwords and keys out of this public repository. Use a trusted branch and an endpoint with a valid TLS certificate.
+## 3. Build and deploy in a single run
 
-## 3. Deploy the weekly branch
+This run replaces the app at `/MyWebApp` on the assigned server.
 
-This run replaces any existing app at `/MyWebApp` on the selected server.
+1. Sign in with write access. Click **Actions**. If prompted, enable Actions for your trusted lab repository.
+2. Click **Build MyWebApp → Run workflow**. Select **week-02**. Click the green **Run workflow** button.
+3. Open the new run and select **build-and-deploy**. Under **Build the WAR**, find `BUILD SUCCESS`. Under **Deploy to Tomcat**, find `OK -`.
+4. Open your app at `/MyWebApp/` and check for **Release A from Actions**.
 
-1. Open **Actions → Build MyWebApp → Run workflow**. Select **week-02**, then click the green **Run workflow** button.
-2. Open **build-and-deploy**. Check **Build the WAR** for `BUILD SUCCESS` and **Deploy to Tomcat** for `OK -`.
-3. Open your server’s app URL ending in `/MyWebApp/`. Look for **Release A from Actions**.
+**Optional build check** · Running `main` skips the deployment step. A push by itself starts nothing.
 
 ## How the job works
 

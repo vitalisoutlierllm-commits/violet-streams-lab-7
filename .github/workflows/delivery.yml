@@ -1,0 +1,30 @@
+name: Build MyWebApp
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build the WAR
+        run: mvn -B -f MyWebApp/pom.xml clean package
+
+      - name: Deploy to Tomcat
+        if: github.ref == 'refs/heads/week-02'
+        env:
+          URL: ${{ secrets.TOMCAT_URL }}
+          USERNAME: ${{ secrets.TOMCAT_USER }}
+          PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
+        run: |
+          curl -fsS --proto '=https' --user "$USERNAME:$PASSWORD" \
+            --upload-file MyWebApp/target/MyWebApp.war \
+            "$URL/manager/text/deploy?path=/MyWebApp&update=true" | grep '^OK -'

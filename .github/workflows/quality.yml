@@ -1,0 +1,44 @@
+name: Analyze MyWebApp
+on:
+  workflow_dispatch:
+    inputs:
+      run_scan:
+        description: Run SonarQube scan
+        type: boolean
+        default: false
+  push:
+    branches: [week-02]
+    paths:
+      - 'MyWebApp/src/main/java/**'
+      - '.github/workflows/quality.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build and test
+        run: mvn -B -f MyWebApp/pom.xml clean verify
+
+      - name: Scan with SonarQube
+        if: github.event_name == 'push' || inputs.run_scan
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B -f MyWebApp/pom.xml
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          -Dsonar.projectKey=mywebapp
+          -Dsonar.qualitygate.wait=true

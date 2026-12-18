@@ -1,5 +1,11 @@
 name: Analyze MyWebApp
 on:
+  workflow_dispatch:
+    inputs:
+      run_scan:
+        description: Run SonarQube scan
+        type: boolean
+        default: false
   push:
     branches: [week-02]
     paths:
@@ -27,7 +33,7 @@ jobs:
         run: mvn -B -f MyWebApp/pom.xml clean verify
 
       - name: Scan with SonarQube
-        if: ${{ false }}
+        if: github.event_name == 'push' || inputs.run_scan
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
